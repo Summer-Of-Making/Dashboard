@@ -633,7 +633,216 @@
         </main>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+        class WeatherService {
+            constructor() {
+                this.apiKey = '5da168422fa25a3baff431fc85b0c07b';
+                this.baseUrl = 'https://api.openweathermap.org/data/2.5';
+                this.units = 'metric';
+            }
+
+            async getCurrentWeather(city = 'Mumbai') {
+                try {
+                    const response = await fetch(
+                        `${this.baseUrl}/weather?q=${encodeURIComponent(city)}&appid=${this.apiKey}&units=${this.units}`
+                    );
+
+                    if (!response.ok) throw new Error(`Weather API Error: ${response.status}`);
+
+                    const data = await response.json();
+                    return this.formatWeatherData(data);
+                } catch (error) {
+                    console.error('Error fetching current weather:', error);
+                    return this.getMockWeatherData();
+                }
+            }
+
+            async getForecast(city = 'Mumbai') {
+                try {
+                    const response = await fetch(
+                        `${this.baseUrl}/forecast?q=${encodeURIComponent(city)}&appid=${this.apiKey}&units=${this.units}`
+                    );
+
+                    if (!response.ok) throw new Error(`Forecast API Error: ${response.status}`);
+
+                    const data = await response.json();
+                    return this.formatForecastData(data);
+                } catch (error) {
+                    console.error('Error fetching forecast:', error);
+                    return this.getMockForecastData();
+                }
+            }
+
+            formatWeatherData(data) {
+                return {
+                    city: data.name,
+                    country: data.sys.country,
+                    temperature: Math.round(data.main.temp),
+                    description: data.weather[0].description,
+                    icon: this.getWeatherIcon(data.weather[0].icon),
+                    humidity: data.main.humidity,
+                    windSpeed: data.wind.speed,
+                    pressure: data.main.pressure,
+                    feelsLike: Math.round(data.main.feels_like),
+                    visibility: (data.visibility / 1000).toFixed(1),
+                    uvIndex: 'N/A' // Not available in free tier
+                };
+            }
+
+            formatForecastData(data) {
+                const grouped = {};
+
+                data.list.forEach(item => {
+                    const date = new Date(item.dt * 1000).toDateString();
+                    if (!grouped[date]) grouped[date] = { temps: [], desc: [], icons: [], hum: [], wind: [] };
+
+                    grouped[date].temps.push(item.main.temp);
+                    grouped[date].desc.push(item.weather[0].description);
+                    grouped[date].icons.push(item.weather[0].icon);
+                    grouped[date].hum.push(item.main.humidity);
+                    grouped[date].wind.push(item.wind.speed);
+                });
+
+                return Object.entries(grouped).slice(0, 5).map(([date, d]) => ({
+                    date: this.formatDate(new Date(date)),
+                    maxTemp: Math.round(Math.max(...d.temps)),
+                    minTemp: Math.round(Math.min(...d.temps)),
+                    description: this.getMostCommonElement(d.desc),
+                    icon: this.getWeatherIcon(this.getMostCommonElement(d.icons)),
+                    humidity: Math.round(d.hum.reduce((a, b) => a + b) / d.hum.length),
+                    windSpeed: (d.wind.reduce((a, b) => a + b) / d.wind.length).toFixed(1)
+                }));
+            }
+
+            getWeatherIcon(code) {
+                const icons = {
+                    '01d': 'fas fa-sun', '01n': 'fas fa-moon',
+                    '02d': 'fas fa-cloud-sun', '02n': 'fas fa-cloud-moon',
+                    '03d': 'fas fa-cloud', '03n': 'fas fa-cloud',
+                    '04d': 'fas fa-cloud', '04n': 'fas fa-cloud',
+                    '09d': 'fas fa-cloud-rain', '09n': 'fas fa-cloud-rain',
+                    '10d': 'fas fa-cloud-sun-rain', '10n': 'fas fa-cloud-moon-rain',
+                    '11d': 'fas fa-bolt', '11n': 'fas fa-bolt',
+                    '13d': 'fas fa-snowflake', '13n': 'fas fa-snowflake',
+                    '50d': 'fas fa-smog', '50n': 'fas fa-smog'
+                };
+                return icons[code] || 'fas fa-question';
+            }
+
+            formatDate(date) {
+                return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            }
+
+            getMostCommonElement(arr) {
+                return arr.sort((a, b) =>
+                    arr.filter(v => v === a).length - arr.filter(v => v === b).length
+                ).pop();
+            }
+
+            // Fallback data
+            getMockWeatherData() {
+                return {
+                    city: 'Mumbai',
+                    country: 'IN',
+                    temperature: 28,
+                    description: 'partly cloudy',
+                    icon: 'fas fa-cloud-sun',
+                    humidity: 65,
+                    windSpeed: 3.2,
+                    pressure: 1013,
+                    feelsLike: 31,
+                    visibility: 8.5,
+                    uvIndex: 'N/A'
+                };
+            }
+
+            getMockForecastData() {
+                const today = new Date();
+                return Array.from({ length: 5 }, (_, i) => {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() + i);
+                    return {
+                        date: this.formatDate(date),
+                        maxTemp: Math.round(25 + Math.random() * 10),
+                        minTemp: Math.round(20 + Math.random() * 5),
+                        description: ['sunny', 'partly cloudy', 'cloudy', 'rainy'][Math.floor(Math.random() * 4)],
+                        icon: ['fas fa-sun', 'fas fa-cloud-sun', 'fas fa-cloud', 'fas fa-cloud-rain'][Math.floor(Math.random() * 4)],
+                        humidity: Math.round(50 + Math.random() * 30),
+                        windSpeed: (2 + Math.random() * 3).toFixed(1)
+                    };
+                });
+            }
+        }
+
+        // --- Rendering ---
+        function renderCurrentWeather(w) {
+            return `
+        <div class="current-weather animate-in">
+            <div class="weather-icon"><i class="${w.icon}"></i></div>
+            <div class="temperature">${w.temperature}°C</div>
+            <div class="weather-description">${w.description}</div>
+            <div class="location">${w.city}, ${w.country}</div>
+            <div class="weather-details">
+                <div class="detail-item"><i class="fas fa-thermometer-half"></i><div>Feels like</div><div>${w.feelsLike}°C</div></div>
+                <div class="detail-item"><i class="fas fa-tint"></i><div>Humidity</div><div>${w.humidity}%</div></div>
+                <div class="detail-item"><i class="fas fa-wind"></i><div>Wind</div><div>${w.windSpeed} m/s</div></div>
+                <div class="detail-item"><i class="fas fa-gauge"></i><div>Pressure</div><div>${w.pressure} hPa</div></div>
+            </div>
+        </div>`;
+        }
+
+        function renderForecast(forecast) {
+            return `
+        <div class="forecast-container animate-in">
+            <h3>5-Day Forecast</h3>
+            <div class="forecast-grid">
+                ${forecast.map((d, i) => `
+                    <div class="forecast-item animate-in" style="animation-delay:${i * 0.1}s">
+                        <div class="forecast-date">${d.date}</div>
+                        <div class="forecast-icon"><i class="${d.icon}"></i></div>
+                        <div class="forecast-temps"><span class="max-temp">${d.maxTemp}°</span> / <span class="min-temp">${d.minTemp}°</span></div>
+                        <div class="forecast-description">${d.description}</div>
+                        <div class="forecast-details"><i class="fas fa-tint"></i> ${d.humidity}% | <i class="fas fa-wind"></i> ${d.windSpeed} m/s</div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>`;
+        }
+
+        async function loadWeatherData() {
+            const weatherService = new WeatherService();
+            const section = document.getElementById('weatherSection');
+
+            section.innerHTML = `
+        <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
+        <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading weather data...</div>
+    `;
+
+            try {
+                const [current, forecast] = await Promise.all([
+                    weatherService.getCurrentWeather(),
+                    weatherService.getForecast()
+                ]);
+
+                section.innerHTML = `
+            <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
+            <div class="weather-container">
+                ${renderCurrentWeather(current)}
+                ${renderForecast(forecast)}
+            </div>
+        `;
+            } catch (err) {
+                console.error(err);
+                section.innerHTML = `
+            <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
+            <div class="error-message"><i class="fas fa-exclamation-triangle"></i> Failed to load weather data. Please try again later.</div>
+        `;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadWeatherData);
+    </script>
+
 </body>
 
 </html>
