@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dashboard Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">Dashboard Pro</h1>
+            <div class="time-display" id="currentTime"></div>
+        </header>
+        
+        <main class="dashboard">
+            <section class="weather-section" id="weatherSection">
+                <div class="loading-spinner" id="weatherSpinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </section>
+            
+            <section class="quotes-section" id="quotesSection">
+                <div class="loading-spinner" id="quotesSpinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </section>
+            
+            <section class="news-section" id="newsSection">
+                <div class="loading-spinner" id="newsSpinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
