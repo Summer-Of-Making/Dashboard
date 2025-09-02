@@ -214,7 +214,6 @@
             }
         }
 
-        /* Weather specific styles */
         .weather-container {
             display: grid;
             grid-template-columns: 1fr 2fr;
@@ -333,7 +332,6 @@
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
         }
 
-        /* Quote specific styles */
         .quote-container {
             text-align: center;
             animation: fadeInUp 1s ease-out 0.2s both;
@@ -396,7 +394,6 @@
             transform: translateY(0);
         }
 
-        /* News specific styles */
         .news-container {
             animation: fadeInUp 1s ease-out 0.4s both;
         }
@@ -493,7 +490,6 @@
             text-decoration: underline;
         }
 
-        /* Responsive Design */
         @media (max-width: 768px) {
             .dashboard {
                 grid-template-columns: 1fr;
@@ -545,7 +541,6 @@
             }
         }
 
-        /* Additional Animation Classes */
         .animate-in {
             animation: animateIn 0.6s ease-out forwards;
         }
@@ -633,6 +628,7 @@
         </main>
     </div>
 
+
     <script>
         class WeatherService {
             constructor() {
@@ -646,9 +642,7 @@
                     const response = await fetch(
                         `${this.baseUrl}/weather?q=${encodeURIComponent(city)}&appid=${this.apiKey}&units=${this.units}`
                     );
-
                     if (!response.ok) throw new Error(`Weather API Error: ${response.status}`);
-
                     const data = await response.json();
                     return this.formatWeatherData(data);
                 } catch (error) {
@@ -662,9 +656,7 @@
                     const response = await fetch(
                         `${this.baseUrl}/forecast?q=${encodeURIComponent(city)}&appid=${this.apiKey}&units=${this.units}`
                     );
-
                     if (!response.ok) throw new Error(`Forecast API Error: ${response.status}`);
-
                     const data = await response.json();
                     return this.formatForecastData(data);
                 } catch (error) {
@@ -685,24 +677,21 @@
                     pressure: data.main.pressure,
                     feelsLike: Math.round(data.main.feels_like),
                     visibility: (data.visibility / 1000).toFixed(1),
-                    uvIndex: 'N/A' // Not available in free tier
+                    uvIndex: 'N/A'
                 };
             }
 
             formatForecastData(data) {
                 const grouped = {};
-
                 data.list.forEach(item => {
                     const date = new Date(item.dt * 1000).toDateString();
                     if (!grouped[date]) grouped[date] = { temps: [], desc: [], icons: [], hum: [], wind: [] };
-
                     grouped[date].temps.push(item.main.temp);
                     grouped[date].desc.push(item.weather[0].description);
                     grouped[date].icons.push(item.weather[0].icon);
                     grouped[date].hum.push(item.main.humidity);
                     grouped[date].wind.push(item.wind.speed);
                 });
-
                 return Object.entries(grouped).slice(0, 5).map(([date, d]) => ({
                     date: this.formatDate(new Date(date)),
                     maxTemp: Math.round(Math.max(...d.temps)),
@@ -739,7 +728,6 @@
                 ).pop();
             }
 
-            // Fallback data
             getMockWeatherData() {
                 return {
                     city: 'Mumbai',
@@ -774,7 +762,6 @@
             }
         }
 
-        // --- Rendering ---
         function renderCurrentWeather(w) {
             return `
         <div class="current-weather animate-in">
@@ -812,36 +799,358 @@
         async function loadWeatherData() {
             const weatherService = new WeatherService();
             const section = document.getElementById('weatherSection');
-
             section.innerHTML = `
-        <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
-        <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading weather data...</div>
-    `;
-
+            <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
+            <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading weather data...</div>
+        `;
             try {
                 const [current, forecast] = await Promise.all([
                     weatherService.getCurrentWeather(),
                     weatherService.getForecast()
                 ]);
-
                 section.innerHTML = `
-            <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
-            <div class="weather-container">
-                ${renderCurrentWeather(current)}
-                ${renderForecast(forecast)}
-            </div>
-        `;
+                <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
+                <div class="weather-container">
+                    ${renderCurrentWeather(current)}
+                    ${renderForecast(forecast)}
+                </div>
+            `;
             } catch (err) {
                 console.error(err);
                 section.innerHTML = `
-            <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
-            <div class="error-message"><i class="fas fa-exclamation-triangle"></i> Failed to load weather data. Please try again later.</div>
-        `;
+                <h2 class="section-title"><i class="fas fa-cloud-sun"></i> Weather Information</h2>
+                <div class="error-message"><i class="fas fa-exclamation-triangle"></i> Failed to load weather data. Please try again later.</div>
+            `;
             }
         }
 
-        document.addEventListener("DOMContentLoaded", loadWeatherData);
+        class QuotesService {
+            constructor() {
+                this.quotes = [
+                    {
+                        text: "The future belongs to those who believe in the beauty of their dreams.",
+                        author: "Eleanor Roosevelt"
+                    },
+                    {
+                        text: "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+                        author: "Winston Churchill"
+                    },
+                    {
+                        text: "The only way to do great work is to love what you do.",
+                        author: "Steve Jobs"
+                    },
+                    {
+                        text: "Innovation distinguishes between a leader and a follower.",
+                        author: "Steve Jobs"
+                    },
+                    {
+                        text: "Your time is limited, don't waste it living someone else's life.",
+                        author: "Steve Jobs"
+                    },
+                    {
+                        text: "The greatest glory in living lies not in never falling, but in rising every time we fall.",
+                        author: "Nelson Mandela"
+                    },
+                    {
+                        text: "Life is what happens to you while you're busy making other plans.",
+                        author: "John Lennon"
+                    },
+                    {
+                        text: "The way to get started is to quit talking and begin doing.",
+                        author: "Walt Disney"
+                    },
+                    {
+                        text: "Don't be afraid to give up the good to go for the great.",
+                        author: "John D. Rockefeller"
+                    },
+                    {
+                        text: "I have not failed. I've just found 10,000 ways that won't work.",
+                        author: "Thomas Edison"
+                    },
+                    {
+                        text: "A person who never made a mistake never tried anything new.",
+                        author: "Albert Einstein"
+                    },
+                    {
+                        text: "The person who says it cannot be done should not interrupt the person who is doing it.",
+                        author: "Chinese Proverb"
+                    },
+                    {
+                        text: "There are no traffic jams along the extra mile.",
+                        author: "Roger Staubach"
+                    },
+                    {
+                        text: "It is during our darkest moments that we must focus to see the light.",
+                        author: "Aristotle"
+                    },
+                    {
+                        text: "The only impossible journey is the one you never begin.",
+                        author: "Tony Robbins"
+                    },
+                    {
+                        text: "In the middle of difficulty lies opportunity.",
+                        author: "Albert Einstein"
+                    },
+                    {
+                        text: "Success is walking from failure to failure with no loss of enthusiasm.",
+                        author: "Winston Churchill"
+                    },
+                    {
+                        text: "The best time to plant a tree was 20 years ago. The second best time is now.",
+                        author: "Chinese Proverb"
+                    },
+                    {
+                        text: "Whether you think you can or you think you can't, you're right.",
+                        author: "Henry Ford"
+                    },
+                    {
+                        text: "The future starts today, not tomorrow.",
+                        author: "Pope John Paul II"
+                    },
+                    {
+                        text: "It always seems impossible until it's done.",
+                        author: "Nelson Mandela"
+                    },
+                    {
+                        text: "Don't watch the clock; do what it does. Keep going.",
+                        author: "Sam Levenson"
+                    },
+                    {
+                        text: "A year from now you may wish you had started today.",
+                        author: "Karen Lamb"
+                    },
+                    {
+                        text: "You don't have to be great to get started, but you have to get started to be great.",
+                        author: "Les Brown"
+                    },
+                    {
+                        text: "A champion is defined not by their wins but by how they can recover when they fall.",
+                        author: "Serena Williams"
+                    },
+                    {
+                        text: "The difference between ordinary and extraordinary is that little extra.",
+                        author: "Jimmy Johnson"
+                    },
+                    {
+                        text: "Don't limit your challenges, challenge your limits.",
+                        author: "Jerry Dunn"
+                    },
+                    {
+                        text: "Great things never come from comfort zones.",
+                        author: "Anonymous"
+                    },
+                    {
+                        text: "Dream big and dare to fail.",
+                        author: "Norman Vaughan"
+                    },
+                    {
+                        text: "The only way to achieve the impossible is to believe it is possible.",
+                        author: "Charles Kingsleigh"
+                    },
+                    {
+                        text: "Success is not how high you have climbed, but how you make a positive difference to the world.",
+                        author: "Roy T. Bennett"
+                    },
+                    {
+                        text: "Believe you can and you're halfway there.",
+                        author: "Theodore Roosevelt"
+                    },
+                    {
+                        text: "The mind is everything. What you think you become.",
+                        author: "Buddha"
+                    },
+                    {
+                        text: "The best revenge is massive success.",
+                        author: "Frank Sinatra"
+                    },
+                    {
+                        text: "Life is 10% what happens to you and 90% how you react to it.",
+                        author: "Charles R. Swindoll"
+                    },
+                    {
+                        text: "You are never too old to set another goal or to dream a new dream.",
+                        author: "C.S. Lewis"
+                    },
+                    {
+                        text: "If you want to lift yourself up, lift up someone else.",
+                        author: "Booker T. Washington"
+                    },
+                    {
+                        text: "I can't change the direction of the wind, but I can adjust my sails to always reach my destination.",
+                        author: "Jimmy Dean"
+                    },
+                    {
+                        text: "No matter what you're going through, there's a light at the end of the tunnel.",
+                        author: "Demi Lovato"
+                    },
+                    {
+                        text: "It is our attitude at the beginning of a difficult task which, more than anything else, will affect its successful outcome.",
+                        author: "William James"
+                    }
+                ];
+                this.currentQuoteIndex = 0;
+                this.usedQuotes = new Set();
+            }
+
+            async getRandomQuote() {
+                try {
+                    const response = await fetch('https://api.quotable.io/random');
+                    if (response.ok) {
+                        const data = await response.json();
+                        return { text: data.content, author: data.author };
+                    }
+                } catch (error) {
+                    console.log('API unavailable, using local quotes:', error);
+                }
+                return this.getLocalRandomQuote();
+            }
+
+            getLocalRandomQuote() {
+                if (this.usedQuotes.size >= this.quotes.length) {
+                    this.usedQuotes.clear();
+                }
+                let randomIndex;
+                do {
+                    randomIndex = Math.floor(Math.random() * this.quotes.length);
+                } while (this.usedQuotes.has(randomIndex));
+                this.usedQuotes.add(randomIndex);
+                this.currentQuoteIndex = randomIndex;
+                return this.quotes[randomIndex];
+            }
+
+            getQuoteOfTheDay() {
+                const today = new Date();
+                const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+                const index = dayOfYear % this.quotes.length;
+                return this.quotes[index];
+            }
+        }
+
+        function renderQuote(quote, isDaily = false) {
+            const quoteType = isDaily ? 'Quote of the Day' : 'Inspirational Quote';
+            return `
+            <div class="quote-container animate-in">
+                <div class="quote-header">
+                    <h3>${quoteType}</h3>
+                    <i class="fas fa-quote-left"></i>
+                </div>
+                <div class="quote-text">${quote.text}</div>
+                <div class="quote-author">— ${quote.author}</div>
+                <div class="quote-actions">
+                    <button class="refresh-btn" onclick="refreshQuote()">
+                        <i class="fas fa-sync-alt"></i> New Quote
+                    </button>
+                    
+                </div>
+            </div>
+        `;
+        }
+
+        async function loadQuotesData() {
+            const quotesService = new QuotesService();
+            const quotesSection = document.getElementById('quotesSection');
+            quotesSection.innerHTML = `
+            <h2 class="section-title">
+                <i class="fas fa-quote-right"></i>
+                Daily Inspiration
+            </h2>
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Loading inspiration...</span>
+            </div>
+        `;
+            try {
+                const quote = quotesService.getQuoteOfTheDay();
+                quotesSection.innerHTML = `
+                <h2 class="section-title">
+                    <i class="fas fa-quote-right"></i>
+                    Daily Inspiration
+                </h2>
+                ${renderQuote(quote, true)}
+            `;
+            } catch (error) {
+                quotesSection.innerHTML = `
+                <h2 class="section-title">
+                    <i class="fas fa-quote-right"></i>
+                    Daily Inspiration
+                </h2>
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Failed to load quotes. Please try again later.
+                </div>
+            `;
+            }
+        }
+
+        async function refreshQuote() {
+            const quotesService = new QuotesService();
+            const quoteContainer = document.querySelector('.quote-container');
+            if (quoteContainer) {
+                quoteContainer.classList.add('loading');
+                try {
+                    const newQuote = await quotesService.getRandomQuote();
+                    quoteContainer.outerHTML = renderQuote(newQuote);
+                    setTimeout(() => {
+                        const newContainer = document.querySelector('.quote-container');
+                        newContainer.classList.add('animate-in');
+                    }, 100);
+                } catch (error) {
+                    console.error('Error refreshing quote:', error);
+                    quoteContainer.classList.remove('loading');
+                }
+            }
+        }
+
+        function shareQuote(text, author) {
+            const shareText = `"${text}" — ${author}`;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Inspirational Quote',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(console.error);
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Quote copied to clipboard!', 'success');
+                }).catch(() => {
+                    showNotification('Failed to copy quote', 'error');
+                });
+            } else {
+                const textArea = document.createElement('textarea');
+                textArea.value = shareText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('Quote copied to clipboard!', 'success');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            ${message}
+        `;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadWeatherData();
+            loadQuotesData();
+        });
     </script>
+
 
 </body>
 
